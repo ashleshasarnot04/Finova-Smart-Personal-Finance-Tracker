@@ -1,5 +1,0 @@
-.venv/
-__pycache__/
-*.pyc
-finance.db
-.streamlit/secrets.toml

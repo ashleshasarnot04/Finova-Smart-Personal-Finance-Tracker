@@ -64,33 +64,21 @@ hr {
 
 # ---------------- HEADER ----------------
 
+# ---------------- HEADER ----------------
+
 current_month = date.today().strftime("%Y-%m")
 month_name = date.today().strftime("%B %Y")
 
-st.markdown(f"""
-<div style="
-background: linear-gradient(115deg,#242650,#514A9D,#8172D8);
-padding: 32px;
-border-radius: 22px;
-margin-bottom: 25px;
-">
-    <p style="color:#DCD9FF;font-size:13px;letter-spacing:2px;">
-        SMART FINANCIAL PLANNING
-    </p>
-
-    <h1 style="color:white !important;font-size:34px;margin-bottom:5px;">
-        Budget Manager 📊
-    </h1>
-
-    <p style="color:#E4E1FF;font-size:15px;">
-        Take control of your spending and make every rupee count.
-    </p>
-
-    <p style="color:#DCD9FF;font-size:13px;">
-        {month_name}
-    </p>
+header_html = f"""
+<div style="background:linear-gradient(115deg,#242650,#514A9D,#8172D8); padding:32px; border-radius:22px; margin-bottom:25px;">
+<p style="color:#DCD9FF;font-size:13px;letter-spacing:2px;">SMART FINANCIAL PLANNING</p>
+<h1 style="color:white;font-size:34px;margin-bottom:5px;">Budget Manager 📊</h1>
+<p style="color:#E4E1FF;font-size:15px;">Take control of your spending and make every rupee count.</p>
+<p style="color:#DCD9FF;font-size:13px;">{month_name}</p>
 </div>
-""", unsafe_allow_html=True)
+"""
+
+st.markdown(header_html, unsafe_allow_html=True)
 
 
 # ---------------- ADD / UPDATE BUDGET ----------------
