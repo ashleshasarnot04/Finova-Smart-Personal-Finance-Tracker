@@ -7,58 +7,177 @@ from database import create_tables, get_connection
 st.set_page_config(
     page_title="Finova | Smart Finance",
     page_icon="💎",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 create_tables()
 
-# Custom Styling
+# ---------------- CUSTOM CSS ----------------
+
 st.markdown("""
 <style>
-.main {
-    background-color: #f7f8fc;
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif;
+}
+
+.stApp {
+    background: #F6F7FC;
 }
 
 .block-container {
-    padding-top: 2rem;
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+    max-width: 1450px;
 }
 
-[data-testid="stMetric"] {
-    background: white;
-    padding: 20px;
-    border-radius: 15px;
-    border: 1px solid #e8eaf0;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+/* Sidebar */
+
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #171B3A 0%, #252653 100%);
 }
 
-[data-testid="stMetricLabel"] {
-    color: #64748b;
+section[data-testid="stSidebar"] * {
+    color: white !important;
 }
 
-h1 {
-    color: #172554;
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(255,255,255,0.15);
+}
+
+/* Main headings */
+
+h1, h2, h3 {
+    font-family: 'Manrope', sans-serif;
+    color: #202344;
     font-weight: 800;
 }
 
-h2, h3 {
-    color: #1e293b;
+/* Metric cards */
+
+div[data-testid="stMetric"] {
+    background: white;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px solid #ECECF5;
+    box-shadow: 0 5px 20px rgba(36,38,83,0.05);
+    transition: 0.25s ease;
 }
+
+div[data-testid="stMetric"]:hover {
+    border-color: #A99AF5;
+    transform: translateY(-3px);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #777B98;
+    font-weight: 600;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #252653;
+    font-weight: 800;
+}
+
+/* Buttons */
+
+.stButton > button {
+    background: linear-gradient(90deg, #7567DC, #9B83ED);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 10px 22px;
+}
+
+.stButton > button:hover {
+    border: none;
+    color: white;
+    background: #6255C6;
+}
+
+/* Progress */
+
+div[data-testid="stProgressBar"] > div > div {
+    background: linear-gradient(90deg, #7567DC, #B29CF5);
+}
+
+/* Dataframe */
+
+div[data-testid="stDataFrame"] {
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Divider */
+
+hr {
+    border-color: #E8E8F1;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# Sidebar
-st.sidebar.title("💎 FINOVA")
-st.sidebar.caption("SMART PERSONAL FINANCE")
+
+# ---------------- SIDEBAR ----------------
+
+st.sidebar.markdown("""
+<div style="padding: 15px 5px 25px 5px;">
+    <h1 style="color:#FFFFFF !important; font-size:32px;">
+        💎 FINOVA
+    </h1>
+    <p style="color:#BDBFEA !important; font-size:12px; letter-spacing:2px;">
+        SMART FINANCE MANAGEMENT
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
 st.sidebar.divider()
-st.sidebar.success("Your money. Your control.")
 
-# Header
-st.title("Welcome to Finova 👋")
-st.caption("Your personal financial overview at a glance.")
+st.sidebar.markdown("""
+<div style="background:rgba(255,255,255,0.09);
+padding:18px;border-radius:14px;">
+    <p style="font-size:14px;color:#C9C8F0 !important;">
+        YOUR FINANCIAL SPACE
+    </p>
+    <h3 style="color:white !important;font-size:19px;">
+        Your money.<br>Your control.
+    </h3>
+</div>
+""", unsafe_allow_html=True)
 
-st.divider()
+st.sidebar.divider()
 
-# Fetch Data
+st.sidebar.caption("Navigate using the pages above.")
+
+
+# ---------------- HEADER ----------------
+
+st.markdown("""
+<div style="
+background:linear-gradient(115deg,#242650,#514A9D,#8172D8);
+padding:32px;
+border-radius:22px;
+margin-bottom:25px;
+">
+    <p style="color:#DCD9FF;font-size:13px;letter-spacing:2px;">
+        YOUR PERSONAL FINANCE DASHBOARD
+    </p>
+    <h1 style="color:white !important;font-size:34px;margin-bottom:5px;">
+        Welcome to Finova ✨
+    </h1>
+    <p style="color:#E4E1FF;font-size:15px;">
+        Take control of your money and make smarter financial decisions.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------- DATABASE ----------------
+
 conn = get_connection()
 
 transactions = pd.read_sql_query(
@@ -73,8 +192,11 @@ goals = pd.read_sql_query(
 
 conn.close()
 
-# Financial Calculations
+
+# ---------------- CALCULATIONS ----------------
+
 if not transactions.empty:
+
     income = transactions[
         transactions["type"] == "Income"
     ]["amount"].sum()
@@ -82,44 +204,53 @@ if not transactions.empty:
     expenses = transactions[
         transactions["type"] == "Expense"
     ]["amount"].sum()
+
 else:
     income = 0
     expenses = 0
 
 balance = income - expenses
 
-# Summary Cards
-st.subheader("📊 Financial Summary")
+
+# ---------------- SUMMARY ----------------
+
+st.subheader("Financial Overview")
+
+st.caption("A quick snapshot of your financial activity.")
 
 col1, col2, col3 = st.columns(3)
 
-col1.metric(
-    "Total Income",
-    f"₹{income:,.2f}",
-    help="All recorded income"
-)
+with col1:
+    st.metric(
+        "💰 Total Income",
+        f"₹{income:,.2f}"
+    )
 
-col2.metric(
-    "Total Expenses",
-    f"₹{expenses:,.2f}",
-    help="All recorded expenses"
-)
+with col2:
+    st.metric(
+        "💸 Total Expenses",
+        f"₹{expenses:,.2f}"
+    )
 
-col3.metric(
-    "Available Balance",
-    f"₹{balance:,.2f}",
-    help="Income minus expenses"
-)
+with col3:
+    st.metric(
+        "✨ Available Balance",
+        f"₹{balance:,.2f}"
+    )
 
-st.divider()
+st.write("")
 
-# Charts
-left, right = st.columns(2)
+
+# ---------------- CHARTS ----------------
+
+left, right = st.columns([1.1, 1])
 
 with left:
-    st.subheader("💰 Income vs Expenses")
+
+    st.subheader("Income & Expenses")
 
     if income + expenses > 0:
+
         chart_data = pd.DataFrame({
             "Type": ["Income", "Expenses"],
             "Amount": [income, expenses]
@@ -129,20 +260,37 @@ with left:
             chart_data,
             names="Type",
             values="Amount",
-            hole=0.6
+            hole=0.68,
+            color="Type",
+            color_discrete_map={
+                "Income": "#7567DC",
+                "Expenses": "#F09B9B"
+            }
         )
 
         fig.update_layout(
-            margin=dict(t=20, b=20, l=20, r=20),
-            legend_title_text=""
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            margin=dict(t=25,b=15,l=15,r=15),
+            legend=dict(
+                orientation="h",
+                yanchor="bottom",
+                y=-0.1,
+                xanchor="center",
+                x=0.5
+            ),
+            font=dict(family="DM Sans",color="#34365D")
         )
 
         st.plotly_chart(fig, use_container_width=True)
+
     else:
-        st.info("Add transactions to view your financial chart.")
+        st.info("Add transactions to view your financial overview.")
+
 
 with right:
-    st.subheader("🎯 Savings Goals")
+
+    st.subheader("Savings Goals")
 
     if not goals.empty:
 
@@ -151,42 +299,58 @@ with right:
             target = goal["target"]
             saved = goal["saved"]
 
-            progress = min(saved / target, 1)
+            progress = min(saved / target, 1) if target > 0 else 0
 
-            st.write(f"**{goal['name']}**")
+            st.markdown(f"**🎯 {goal['name']}**")
+
             st.progress(progress)
 
             st.caption(
-                f"₹{saved:,.0f} saved out of ₹{target:,.0f}"
+                f"₹{saved:,.0f} saved of ₹{target:,.0f} · {progress*100:.1f}%"
             )
 
+            st.write("")
+
     else:
-        st.info("Create your first savings goal.")
+        st.info("Create your first savings goal to see progress here.")
+
 
 st.divider()
 
-# Recent Transactions
-st.subheader("🧾 Recent Transactions")
+
+# ---------------- RECENT TRANSACTIONS ----------------
+
+st.subheader("Recent Transactions")
 
 if not transactions.empty:
 
+    recent = transactions.head(5).copy()
+
+    recent["amount"] = recent["amount"].apply(
+        lambda x: f"₹{x:,.2f}"
+    )
+
     st.dataframe(
-        transactions.head(5),
+        recent,
         use_container_width=True,
         hide_index=True
     )
 
 else:
-    st.info("No transactions recorded yet.")
+    st.info("Your transactions will appear here.")
+
 
 st.divider()
 
-# Financial Insights
-st.subheader("💡 Financial Insights")
+
+# ---------------- FINANCIAL INSIGHTS ----------------
+
+st.subheader("Financial Insights")
 
 if income > 0:
 
     savings_rate = ((income - expenses) / income) * 100
+    expense_ratio = (expenses / income) * 100
 
     col1, col2 = st.columns(2)
 
@@ -197,19 +361,34 @@ if income > 0:
 
     col2.metric(
         "Expense-to-Income Ratio",
-        f"{(expenses / income) * 100:.1f}%"
+        f"{expense_ratio:.1f}%"
     )
 
     if expenses > income:
-        st.warning("Your expenses are higher than your income.")
+        st.warning("Your expenses are currently higher than your income.")
+
     elif expenses == income:
-        st.info("Your income and expenses are equal.")
+        st.info("Your income and expenses are currently equal.")
+
     else:
-        st.success("Your recorded income is higher than your expenses.")
+        st.success("Your recorded income is higher than your expenses. Keep tracking!")
 
 else:
+
     st.info("Add income transactions to generate financial insights.")
 
-st.divider()
 
-st.caption("FINOVA © 2026 | Smart Money Management")
+# ---------------- FOOTER ----------------
+
+st.markdown("""
+<br>
+<div style="
+text-align:center;
+padding:20px;
+color:#9294AB;
+font-size:12px;
+">
+    💎 FINOVA · SMART PERSONAL FINANCE MANAGEMENT<br>
+    Built with Python, Streamlit, SQLite and Plotly
+</div>
+""", unsafe_allow_html=True)
